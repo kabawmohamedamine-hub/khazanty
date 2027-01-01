@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>خزانتي | Khazanty</title>
+    <meta name="theme-color" content="#1c1917" />
+    <style>
+      :root { --bg:#faf7f2; --card:#fff; --ink:#1c1917; --muted:#78716c; --accent:#b45309; --soft:#fef3c7; --line:#e7e5e4; }
+      * { box-sizing:border-box; }
+      body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top right,#fef3c7 0%,var(--bg) 45%); color:var(--ink); min-height:100vh; }
+      .auth-gate { position:fixed; inset:0; z-index:100; background:radial-gradient(circle at top right,#fef3c7 0%,#faf7f2 55%); display:grid; place-items:center; padding:18px; }
+      .auth-gate.hidden { display:none; }
+      .auth-card { width:min(420px,100%); background:var(--card); border:1px solid var(--line); border-radius:24px; padding:24px; display:grid; gap:12px; }
+      .topbar { position:sticky; top:0; z-index:30; background:rgba(250,247,242,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; }
+      .brand { font-weight:800; font-size:1.1rem; display:flex; align-items:center; gap:8px; }
+      .chip { font-size:.72rem; padding:3px 9px; border-radius:999px; background:var(--soft); color:var(--accent); font-weight:700; }
+      .chip.pro { background:#1c1917; color:#fde68a; }
+      button,input,select { font:inherit; border-radius:12px; border:1px solid var(--line); }
+      button { cursor:pointer; border:none; padding:10px 14px; font-weight:700; background:var(--ink); color:#fff; }
+      button.accent { background:var(--accent); color:#fff; }
+      button.ghost { background:#f5f5f4; color:var(--ink); border:1px solid var(--line); }
+      button.danger { background:#fee2e2; color:#991b1b; }
+      input,select { padding:10px 12px; background:#fff; color:var(--ink); width:100%; }
+      .main { max-width:780px; margin:0 auto; padding:16px 14px 48px; display:grid; gap:14px; }
+      .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:16px; }
+      .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+      .meta { font-size:.8rem; color:var(--muted); }
+      .quick-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .upload-drop { border:1.5px dashed #d6d3d1; border-radius:16px; padding:14px; text-align:center; background:#fafaf9; cursor:pointer; font-weight:700; }
+      .look-card { border-radius:18px; padding:14px; background:linear-gradient(180deg,#fffbeb,#fff); border:1px solid #fde68a; }
+      .pieces { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; margin-top:10px; }
+      .piece { background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; text-align:center; }
+      .swatch { width:42px; height:42px; margin:0 auto 6px; border-radius:13px; display:grid; place-items:center; font-size:1.2rem; border:1px solid rgba(0,0,0,.08); }
+      .chat-log { max-height:210px; overflow:auto; display:grid; gap:8px; margin-bottom:10px; }
+      .msg { padding:10px 12px; border-radius:14px; font-size:.9rem; }
+      .msg.user { background:var(--ink); color:#fff; justify-self:start; max-width:85%; }
+      .msg.bot { background:#f5f5f4; color:var(--ink); justify-self:end; max-width:92%; }
+      .chat-form { display:flex; gap:8px; }
+      .backdrop { position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:50; display:none; }
+      .backdrop.open { display:block; }
+      .drawer { position:fixed; top:0; bottom:0; inset-inline-end:0; width:min(340px,88vw); background:var(--card); z-index:60; padding:18px; overflow:auto; transform:translateX(-100%); transition:transform .22s ease; display:grid; gap:14px; align-content:start; }
+      html[dir="ltr"] .drawer { transform:translateX(100%); }
+      .backdrop.open .drawer { transform:translateX(0); }
+      .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+      .mini-item { border:1px solid var(--line); border-radius:14px; padding:8px; text-align:center; }
+      .mini-item img { width:100%; height:76px; object-fit:cover; border-radius:10px; }
+      .ad { border:1px dashed #d6d3d1; border-radius:14px; padding:10px; text-align:center; font-size:.8rem; color:var(--muted); }
+      .err { color:#b91c1c; font-size:.82rem; }
+    </style>
+  </head>
+  <body>
+    <section class="auth-gate" id="authGate">
+      <form class="auth-card" id="authForm">
+        <div class="row" style="justify-content:space-between">
+          <h1 style="margin:0">خزانتي</h1>
+          <span class="chip">حساب</span>
+        </div>
+        <div class="meta">سجّل حسابك للبدء بحفظ خزانتك وتفضيلاتك.</div>
+        <input id="authName" placeholder="الاسم الكامل" required />
+        <input id="authEmail" type="email" placeholder="البريد الإلكتروني" required />
+        <input id="authPass" type="password" placeholder="كلمة مرور (6 أحرف فأكثر)" minlength="6" required />
+        <div class="err" id="authErr"></div>
+        <button class="accent" type="submit">دخول / إنشاء حساب</button>
+        <button class="ghost" id="guestBtn" type="button">تجربة فورية بدون حساب</button>
+      </form>
+    </section>
+
+    <header class="topbar">
+      <div class="brand">
+        <span>خزانتي</span>
+        <span class="chip" id="userChip">زائر</span>
+        <span class="chip" id="planChip">مجاني</span>
+      </div>
+      <div class="row">
+        <button class="ghost" id="demoBtn" type="button" style="padding:8px 11px">تجربة</button>
+        <button id="menuBtn" type="button" aria-label="القائمة" style="padding:8px 12px">☰</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="card">
+        <div class="quick-actions">
+          <label class="upload-drop" style="margin:0">
+            📸 تحميل ملابس
+            <input id="photoInput" type="file" accept="image/*" multiple hidden />
+          </label>
+          <button class="accent" id="styleNowBtn" type="button">✨ نسّق لي الآن</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <select id="ctxWeather" style="flex:1">
+            <option value="warm">دافئ</option>
+            <option value="mild">معتدل</option>
+            <option value="cold">بارد</option>
+          </select>
+          <select id="ctxOccasion" style="flex:1">
+            <option value="casual">يومي</option>
+            <option value="formal">مناسبة</option>
+            <option value="sport">رياضة</option>
+          </select>
+          <label class="row" style="font-size:.84rem;margin:0">
+            <input id="modestMode" type="checkbox" checked style="width:auto" /> محتشم
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div id="lookBox" class="look-card">
+          <div class="meta">اضغط «تجربة» أو حمّل قطعاً ثم اضغط «نسّق لي الآن».</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="chat-log" id="chatLog">
+          <div class="msg bot">أهلاً! قل لي: «نسّق لي لجو بارد»، «مناسبة رسمية»، أو «بدّل الإطلالة».</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" placeholder="تحدث مع المساعد..." autocomplete="off" />
+          <button class="accent" type="submit">إرسال</button>
+        </form>
+      </section>
+    </main>
+
+    <div class="backdrop" id="backdrop">
+      <aside class="drawer">
+        <div class="row" style="justify-content:space-between">
+          <strong>القائمة</strong>
+          <button class="ghost" id="closeMenuBtn" type="button">✕</button>
+        </div>
+        <button class="ghost" id="logoutBtn" type="button">تسجيل الخروج / تبديل الحساب</button>
+        <div class="row">
+          <select id="langSelect" style="width:auto;flex:1">
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
+          <button class="ghost" id="toggleProBtn" type="button">معاينة Pro</button>
+        </div>
+        <div class="card" style="padding:12px">
+          <strong>حقيبة السفر (Pro)</strong>
+          <div class="row" style="margin-top:8px">
+            <input id="tripDays" type="number" min="1" max="14" value="3" style="width:76px" />
+            <button class="accent" id="tripBtn" type="button">احسب</button>
+          </div>
+          <div class="meta" id="tripOut" style="margin-top:6px"></div>
+        </div>
+        <div class="card" style="padding:12px">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <strong>الخزانة (<span id="countSpan">0</span>)</strong>
+            <button class="danger" id="clearBtn" type="button" style="padding:6px 9px;font-size:.78rem">تفريغ</button>
+          </div>
+          <div class="grid" id="drawerGrid"></div>
+        </div>
+        <div class="row">
+          <button class="ghost" id="exportBtn" type="button" style="flex:1">تصدير</button>
+          <label class="ghost" style="flex:1;text-align:center;padding:10px;border-radius:12px;cursor:pointer;margin:0">
+            استيراد <input id="importInput" type="file" accept="application/json" hidden />
+          </label>
+        </div>
+        <div id="drawerAd" class="ad">مساحة إعلانات (تختفي في Pro)</div>
+      </aside>
+    </div>
+
+    <script>
+      const ICONS = { top:"👕", bottom:"👖", full:"👗", shoes:"👟", hijab:"🧣" };
+      const DB_NAME = "khazanty_v4", STORE = "items", META = "meta";
+      let db, items=[], prefs={}, isPro=false, user=null, currentLook=null;
+
+      function openDB() {
+        return new Promise((res,rej)=>{
+          const r=indexedDB.open(DB_NAME,1);
+          r.onupgradeneeded=e=>{ const d=e.target.result; if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id"}); if(!d.objectStoreNames.contains(META))d.createObjectStore(META,{keyPath:"key"}); };
+          r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+        });
+      }
+      async function loadAll() {
+        const tx=db.transaction([STORE,META],"readonly");
+        items=await new Promise(r=>{const q=tx.objectStore(STORE).getAll();q.onsuccess=()=>r(q.result||[]);});
+        const meta=await new Promise(r=>{const q=tx.objectStore(META).getAll();q.onsuccess=()=>r(q.result||[]);});
+        prefs=(meta.find(m=>m.key==="prefs")||{}).value||{};
+        isPro=Boolean((meta.find(m=>m.key==="isPro")||{}).value);
+        user=(meta.find(m=>m.key==="user")||{}).value||null;
+        document.getElementById("authGate").classList.toggle("hidden",Boolean(user));
+        render();
+      }
+      async function putItem(it){ const tx=db.transaction(STORE,"readwrite"); tx.objectStore(STORE).put(it); return new Promise(r=>tx.oncomplete=r); }
+      async function saveMeta(key,value){ const tx=db.transaction(META,"readwrite"); tx.objectStore(META).put({key,value}); return new Promise(r=>tx.oncomplete=r); }
+
+      document.getElementById("authForm").onsubmit=async e=>{
+        e.preventDefault();
+        const name=document.getElementById("authName").value.trim(), email=document.getElementById("authEmail").value.trim(), pass=document.getElementById("authPass").value;
+        if(pass.length<6){ document.getElementById("authErr").textContent="كلمة المرور 6 أحرف على الأقل."; return; }
+        user={name,email,guest:false}; await saveMeta("user",user); document.getElementById("authGate").classList.add("hidden"); render();
+      };
+      document.getElementById("guestBtn").onclick=async()=>{ user={name:"زائر",email:"",guest:true}; await saveMeta("user",user); document.getElementById("authGate").classList.add("hidden"); render(); };
+      document.getElementById("logoutBtn").onclick=async()=>{ user=null; await saveMeta("user",null); document.getElementById("backdrop").classList.remove("open"); document.getElementById("authGate").classList.remove("hidden"); render(); };
+
+      function compressAndColor(file){
+        return new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onload=()=>{
+            const img=new Image();
+            img.onload=()=>{
+              const max=640,s=Math.min(1,max/Math.max(img.width,img.height));
+              const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(img.width*s)); c.height=Math.max(1,Math.round(img.height*s));
+              const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,c.width,c.height);
+              const d=ctx.getImageData(0,0,c.width,c.height).data;
+              let r=0,g=0,b=0,n=0; for(let i=0;i<d.length;i+=16){if(d[i+3]<128)continue;r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
+              const hex=n?"#"+[r/n,g/n,b/n].map(v=>Math.round(v).toString(16).padStart(2,"0")).join(""):"#a8a29e";
+              resolve({photo:c.toDataURL("image/jpeg",.72),color:hex});
+            };
+            img.onerror=()=>reject(new Error("تعذر قراءة الصورة")); img.src=reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function hexRgb(h){ const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h||"#888"); return m?[+("0x"+m[1]),+("0x"+m[2]),+("0x"+m[3])]:[136,136,136]; }
+      function harmony(a,b){ const [r1,g1,b1]=hexRgb(a),[r2,g2,b2]=hexRgb(b); const d=Math.hypot(r1-r2,g1-g2,b1-b2); return (d<70||d>260)?2:1; }
+
+      function generateLook(){
+        const weather=document.getElementById("ctxWeather").value, occ=document.getElementById("ctxOccasion").value, modest=document.getElementById("modestMode").checked;
+        const eligible=items.filter(it=>!(occ==="sport"&&it.style!=="sport")&&!(occ==="formal"&&it.style==="sport")&&!(weather==="cold"&&it.season==="summer")&&!(weather==="warm"&&it.season==="winter"));
+        const shoes=eligible.filter(i=>i.cat==="shoes"), fulls=eligible.filter(i=>i.cat==="full"), tops=eligible.filter(i=>i.cat==="top"), bottoms=eligible.filter(i=>i.cat==="bottom"), hijabs=items.filter(i=>i.cat==="hijab");
+        const now=Date.now(), pen=it=>(it.lastWorn&&now-it.lastWorn<36*3600*1000)?-12:0, cands=[];
+        for(const t of tops.slice(0,8))for(const b of bottoms.slice(0,8))for(const s of shoes.slice(0,5)){const k=`${t.id}|${b.id}|${s.id}`;cands.push({key:k,parts:[t,b,s],score:(prefs[k]||0)*3+harmony(t.color,b.color)+pen(t)+pen(b)+pen(s)+Math.random()});}
+        for(const f of fulls.slice(0,8))for(const s of shoes.slice(0,5)){const k=`${f.id}|${s.id}`;cands.push({key:k,parts:[f,s],score:(prefs[k]||0)*3+(modest?3:0)+pen(f)+pen(s)+Math.random()});}
+        const box=document.getElementById("lookBox");
+        if(!cands.length){box.innerHTML=`<strong>أضف قطعاً أكثر لإكمال التنسيق</strong><div class="meta">اضغط «تجربة» أو «تحميل ملابس».</div>`;return;}
+        cands.sort((a,b)=>b.score-a.score); currentLook=cands[0];
+        if(modest&&hijabs.length)currentLook.parts.push(hijabs[Math.floor(Math.random()*hijabs.length)]);
+        box.innerHTML=`<div class="row" style="justify-content:space-between"><strong>الإطلالة المقترحة</strong><span class="meta">${weather} · ${occ}</span></div><div class="pieces">${currentLook.parts.map(p=>`<div class="piece"><div class="swatch" style="background:${p.color}22;border-color:${p.color}">${ICONS[p.cat]||"👔"}</div><div style="font-weight:700;font-size:.85rem">${p.name}</div></div>`).join("")}</div><div class="row" style="margin-top:10px"><button class="accent" id="likeBtn" type="button">أعجبني 👍</button><button class="ghost" id="dislikeBtn" type="button">تغيير 👎</button><button class="ghost" id="wearBtn" type="button">ارتديتُها</button></div>`;
+        document.getElementById("likeBtn").onclick=async()=>{prefs[currentLook.key]=(prefs[currentLook.key]||0)+1;await saveMeta("prefs",prefs);generateLook();};
+        document.getElementById("dislikeBtn").onclick=async()=>{prefs[currentLook.key]=(prefs[currentLook.key]||0)-1;await saveMeta("prefs",prefs);generateLook();};
+        document.getElementById("wearBtn").onclick=async()=>{const ts=Date.now();for(const p of currentLook.parts){const o=items.find(x=>x.id===p.id);if(o){o.lastWorn=ts;await putItem(o);}}};
+      }
+
+      function addMsg(text,who){const log=document.getElementById("chatLog");const d=document.createElement("div");d.className="msg "+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+      document.getElementById("chatForm").onsubmit=e=>{
+        e.preventDefault();const inp=document.getElementById("chatInput"),q=inp.value.trim();if(!q)return;
+        addMsg(q,"user");inp.value="";
+        if(/برد|شتاء|cold/i.test(q))document.getElementById("ctxWeather").value="cold";
+        if(/حر|صيف|دافئ|warm/i.test(q))document.getElementById("ctxWeather").value="warm";
+        if(/رسمي|عرس|عيد|formal/i.test(q))document.getElementById("ctxOccasion").value="formal";
+        if(/رياض|sport/i.test(q))document.getElementById("ctxOccasion").value="sport";
+        if(/محتشم|حجاب/i.test(q))document.getElementById("modestMode").checked=true;
+        generateLook();addMsg(currentLook?`نسّقت لك: ${currentLook.parts.map(p=>p.name).join(" + ")}`:"أضف قطعاً أولاً أو اضغط «تجربة».", "bot");
+      };
+
+      function render(){
+        const lang=document.getElementById("langSelect").value;
+        document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+        document.getElementById("countSpan").textContent=items.length;
+        document.getElementById("drawerAd").style.display=isPro?"none":"block";
+        document.getElementById("userChip").textContent=user?user.name:"زائر";
+        const chip=document.getElementById("planChip");chip.textContent=isPro?"PRO":"مجاني";chip.className=isPro?"chip pro":"chip";
+        document.getElementById("drawerGrid").innerHTML=items.map(it=>`<div class="mini-item">${it.photo?`<img src="${it.photo}" alt="${it.name}"/>`:`<div style="height:76px;display:grid;place-items:center;font-size:1.5rem">${ICONS[it.cat]||"👔"}</div>`}<div style="font-weight:700;font-size:.78rem;margin-top:4px">${it.name}</div><button class="ghost" style="width:100%;padding:4px;font-size:.72rem;margin-top:4px" onclick="delItem('${it.id}')">حذف</button></div>`).join("")||`<div class="meta">لا توجد قطع.</div>`;
+      }
+
+      window.delItem=async id=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(id);tx.oncomplete=loadAll;};
+      document.getElementById("photoInput").onchange=async e=>{const files=[...e.target.files];for(let i=0;i<files.length;i++){const{photo,color}=await compressAndColor(files[i]);await putItem({id:crypto.randomUUID(),name:`قطعة ${items.length+i+1}`,cat:"top",season:"all",style:"casual",color,photo,lastWorn:0});}e.target.value="";await loadAll();generateLook();addMsg(`تمت إضافة ${files.length} قطعة.`, "bot");};
+      async function seedOnce(){const ex=new Set(items.map(i=>i.name));const pr=[["قميص أبيض","top","all","casual","#f5f5f4"],["معطف كحلي","top","winter","formal","#1e3a8a"],["جينز أزرق","bottom","all","casual","#2563eb"],["عباية سوداء","full","all","formal","#1c1917"],["حذاء أبيض","shoes","all","casual","#e7e5e4"],["حجاب أسود","hijab","all","formal","#292524"]];for(const[n,c,s,st,co]of pr)if(!ex.has(n))await putItem({id:crypto.randomUUID(),name:n,cat:c,season:s,style:st,color:co,photo:"",lastWorn:0});}
+
+      const backdrop=document.getElementById("backdrop");
+      document.getElementById("menuBtn").onclick=()=>backdrop.classList.add("open");
+      document.getElementById("closeMenuBtn").onclick=()=>backdrop.classList.remove("open");
+      backdrop.onclick=e=>{if(e.target===backdrop)backdrop.classList.remove("open");};
+      document.getElementById("demoBtn").onclick=async()=>{await seedOnce();await loadAll();generateLook();};
+      document.getElementById("styleNowBtn").onclick=generateLook;
+      document.getElementById("langSelect").onchange=render;
+      document.getElementById("toggleProBtn").onclick=async()=>{isPro=!isPro;await saveMeta("isPro",is
